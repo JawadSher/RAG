@@ -242,7 +242,7 @@ These are natural areas for future improvements.
 
 ## Learning Resources
 
-**Medium Article:** [RAG Is Simpler Than You Think: Build Your First RAG System with Python](YOUR_MEDIUM_ARTICLE_LINK)
+**Medium Article:** [RAG Is Simpler Than You Think: Build Your First RAG System with Python](https://medium.com/@jawadsher/rag-is-simpler-than-you-think-build-your-first-rag-system-with-python-8b621ce88910)
 
 ## Author
 
