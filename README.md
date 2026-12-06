@@ -1,22 +1,22 @@
-# RAG FROM SCRATCH WITH PYTHON
+# Retrieval-Augmented Generation (RAG) with Python
 
-A beginner-friendly journey into **Retrieval-Augmented Generation (RAG)** using Python, Groq, Sentence Transformers, and Vector Databases.
+A practical, step-by-step implementation of **Retrieval-Augmented Generation (RAG)** using Python, Groq, Sentence Transformers, and Qdrant.
 
-This project explores how to connect an LLM with external knowledge without retraining or fine-tuning the model whenever data changes.
+This project explores how RAG works, starting with basic keyword-based retrieval and gradually moving toward semantic search, vector databases, metadata filtering, and indexing.
 
-It starts with basic keyword-based retrieval, progresses to manually implemented semantic search, and finally introduces **Qdrant** for vector storage and retrieval.
+The goal is to understand how AI systems retrieve relevant information from external knowledge sources before generating answers with an LLM.
 
 ## What You'll Learn
 
-- What is Retrieval-Augmented Generation (RAG)?
-- Why do LLMs need external knowledge?
-- Limitations of keyword-based retrieval.
-- Understanding embeddings and vector representations.
-- Measuring semantic similarity using Cosine Similarity.
-- Building a RAG pipeline manually.
-- Storing and retrieving embeddings using Qdrant.
-- Connecting retrieved context with an LLM.
-- Generating context-aware answers using Groq.
+- Understand the fundamentals of Retrieval-Augmented Generation (RAG).
+- Perform keyword-based document retrieval.
+- Generate text embeddings using Sentence Transformers.
+- Calculate cosine similarity between vectors.
+- Build a basic RAG pipeline from scratch.
+- Store and retrieve embeddings using Qdrant.
+- Organize knowledge using JSON and metadata.
+- Apply metadata filters to vector searches.
+- Understand HNSW and payload indexing.
 
 ## Project Structure
 
@@ -26,151 +26,249 @@ RAG/
 ├── initial_rag.py
 ├── embeddings.py
 ├── final_rag.py
+│
 ├── qdrant.py
+├── qdrant_filtered_rag.py
 │
 ├── knowledge.txt
+├── knowledge.json
+│
 ├── .env
 ├── .gitignore
 └── README.md
 ```
 
-## Implementation Stages
+## Learning Journey
 
-### 1. Initial Approach: Keyword-Based Retrieval
+### 1. Keyword-Based Retrieval
 
 **File:** `initial_rag.py`
 
-Start with a simple company knowledge base containing information about an imaginary company called TechNova Solutions.
+Started with a simple keyword-based approach to retrieve relevant information from text documents.
 
-The retrieval mechanism uses hardcoded `if/else` statements to find information based on specific keywords.
+This approach checks whether the user's query contains words that also appear in the documents.
 
-**The problem:** It only works when users include the expected keywords in their questions.
+**Limitation:** It cannot understand semantic meaning. Different words with similar meanings may not match.
 
-This demonstrates why hardcoded keyword matching is not a scalable approach for semantic retrieval.
-
-### 2. Understanding Embeddings and Cosine Similarity
+### 2. Understanding Embeddings
 
 **File:** `embeddings.py`
 
-Introduce Sentence Transformers to convert sentences into numerical vectors called embeddings.
+Introduced text embeddings using the `all-MiniLM-L6-v2` Sentence Transformer model.
 
-**Embedding Model:** `all-MiniLM-L6-v2`
+Embeddings convert text into numerical vectors that represent semantic meaning.
 
-Then calculate cosine similarity to compare the semantic meaning of different sentences.
+This implementation also explores cosine similarity to measure how closely two vectors are related.
 
-Example:
+**Key concepts:**
+- Text embeddings
+- Vector representation
+- Cosine similarity
+- Semantic similarity
 
-```python
-text_1 = "The sky in night is dark"
-text_2 = "The darkness in night looks awesome."
-text_3 = "RAG is not what you think"
-```
-
-Related sentences produce higher similarity scores, while unrelated sentences produce lower scores.
-
-This introduces the foundation of semantic search.
-
-### 3. Manual RAG Implementation
+### 3. Building RAG from Scratch
 
 **File:** `final_rag.py`
 
-Build a complete RAG pipeline without using a dedicated vector database.
+Implemented a basic RAG pipeline without using a vector database.
 
-The implementation:
+The application:
 
-1. Creates a company knowledge base.
-2. Generates embeddings for documents.
-3. Converts the user's question into an embedding.
+1. Loads company policy documents.
+2. Converts documents into embeddings.
+3. Converts the user's query into an embedding.
 4. Calculates cosine similarity.
 5. Retrieves the most relevant document.
-6. Passes the retrieved context to the LLM.
-7. Generates an answer based on the provided information.
+6. Sends the retrieved context to Groq.
+7. Generates an answer using the retrieved information.
 
-This implementation helps understand what happens behind the scenes in a RAG system.
+**Limitation:** Embeddings are stored and searched manually in memory. This approach is suitable for learning but becomes less practical as the knowledge base grows.
 
 ### 4. RAG with Qdrant
 
 **File:** `qdrant.py`
 
-Now replace manual vector storage and similarity search with **Qdrant**, a vector database designed for storing and searching embeddings.
+Introduced Qdrant as a vector database to store and retrieve document embeddings.
 
-Instead of manually calculating cosine similarity across document embeddings, Qdrant handles vector storage and similarity search.
+Instead of manually calculating similarity across all stored embeddings, Qdrant handles vector search.
 
-**Implementation Workflow:**
+**Implementation:**
 
-1. Connect to Qdrant Cloud.
-2. Create a vector collection.
-3. Load documents from `knowledge.txt`.
-4. Generate embeddings using Sentence Transformers.
-5. Store embeddings and document text in Qdrant.
-6. Convert the user's question into an embedding.
-7. Search Qdrant for the most similar vectors.
-8. Retrieve the relevant document context.
-9. Send the context and question to Groq.
-10. Generate the final answer.
+1. Loads documents from `knowledge.txt`.
+2. Generates embeddings using `all-MiniLM-L6-v2`.
+3. Creates a Qdrant collection named `Knowledge`.
+4. Configures vector size to `384` and distance metric to `COSINE`.
+5. Stores document embeddings with their original text in payloads.
+6. Converts the user's query into an embedding.
+7. Retrieves the most similar documents from Qdrant.
+8. Passes retrieved context to Groq for answer generation.
 
-**Qdrant Configuration:**
+**Key concepts:**
+- Vector databases
+- Qdrant collections
+- Vector dimensions
+- Cosine distance
+- Point storage and retrieval
+- Semantic vector search
 
-| Configuration | Value |
+### 5. Filtered RAG with Qdrant
+
+**File:** `qdrant_filtered_rag.py`
+
+Extended the previous Qdrant implementation by introducing structured JSON data, metadata filtering, and payload indexing.
+
+Previously, documents were loaded from a simple text file. This implementation loads structured documents from `knowledge.json`, where each document can contain its own text and metadata.
+
+This makes it possible to retrieve information based on both semantic similarity and specific metadata conditions.
+
+**Implementation:**
+
+1. Loads structured documents from `knowledge.json`.
+2. Generates embeddings from each document's `text` field.
+3. Creates a Qdrant collection.
+4. Creates a payload index on the `category` field.
+5. Stores embeddings and complete document metadata in Qdrant.
+6. Converts the user's query into an embedding.
+7. Applies metadata filters during vector search.
+8. Retrieves the most relevant matching documents.
+9. Sends retrieved context to Groq for answer generation.
+
+**Key concepts:**
+- JSON-based knowledge organization
+- Document metadata and payloads
+- Metadata filtering
+- Qdrant filter conditions
+- Payload indexing
+- Filtered vector search
+
+#### Understanding Qdrant Filters
+
+Qdrant allows us to combine vector similarity search with structured filtering.
+
+For example, suppose our knowledge base contains documents from different categories:
+
+```json
+[
+  {
+    "text": "Employees are required to complete a probation period.",
+    "category": "probation"
+  },
+  {
+    "text": "Employees can apply for annual leave.",
+    "category": "leave"
+  },
+  {
+    "text": "Employees receive their salary at the end of the month.",
+    "category": "salary"
+  }
+]
+```
+
+We can retrieve information from a specific category instead of searching across every category.
+
+Qdrant provides three useful filter conditions:
+
+| Condition | Meaning |
 |---|---|
-| Vector Database | Qdrant Cloud |
-| Collection | Knowledge |
-| Embedding Model | all-MiniLM-L6-v2 |
-| Vector Dimensions | 384 |
-| Distance Metric | Cosine Similarity |
-| Retrieval | Top-K Search |
-| LLM Provider | Groq |
-| Language Model | GPT-OSS 120B |
+| `must` | All specified conditions must match |
+| `should` | At least one specified condition should match |
+| `must_not` | Matching points must be excluded |
 
-## Manual RAG vs Qdrant RAG
+Example:
 
-| Feature | Manual RAG | Qdrant RAG |
-|---|---|---|
-| Embeddings | Sentence Transformers | Sentence Transformers |
-| Vector Storage | Python data structures | Qdrant |
-| Similarity Search | Manual Cosine Similarity | Qdrant Search |
-| Retrieval | Manual implementation | Vector database |
-| LLM | Groq | Groq |
+```python
+probation_filter = Filter(
+    must=[
+        FieldCondition(
+            key="category",
+            match=MatchValue(value="probation")
+        )
+    ]
+)
+```
 
-Both approaches follow the same fundamental RAG architecture. The main difference is how vectors are stored and retrieved.
+This filter restricts retrieval to documents whose category is `probation`.
 
-## How RAG Works
+The implementation uses `must` with `MatchValue`. The other conditions can be explored by creating additional filters.
+
+#### Understanding HNSW
+
+**HNSW stands for Hierarchical Navigable Small World.**
+
+It is an approximate nearest-neighbor search algorithm used for efficient vector retrieval.
+
+Instead of comparing a query vector against every stored vector through a linear scan, HNSW uses a graph structure to navigate toward vectors that are likely to be nearest to the query.
+
+This helps make vector search more efficient, particularly when working with large collections.
+
+#### Understanding Payload Indexing
+
+A payload contains additional information attached to a Qdrant point, such as:
+
+- Category
+- Department
+- Document type
+- Status
+- Other custom metadata
+
+In this implementation, we create an index on the `category` field:
+
+```python
+client_qdrant.create_payload_index(
+    collection_name=COLLECTION_NAME,
+    field_name="category",
+    field_schema=PayloadSchemaType.KEYWORD
+)
+```
+
+This creates a payload index that helps Qdrant efficiently apply filters on the category field.
+
+**Important distinction:**
+
+- HNSW supports efficient vector similarity search.
+- Payload indexing supports efficient filtering using structured metadata.
+
+Together, they help build more efficient retrieval systems.
+
+## RAG Architecture
 
 ```text
-          USER QUESTION
-                |
-                v
-        Generate Embedding
-                |
-                v
-         Vector Search
-                |
-                v
-       Retrieve Relevant
-           Documents
-                |
-                v
-        Retrieved Context
-                |
-                v
-         LLM + Context
-                |
-                v
-          FINAL ANSWER
+                  User Question
+                       |
+                       v
+              Convert Query to Vector
+                       |
+                       v
+                Qdrant Vector DB
+                       |
+             +---------+---------+
+             |                   |
+             v                   v
+       Vector Search       Metadata Filters
+             |                   |
+             +---------+---------+
+                       |
+                       v
+                Retrieved Context
+                       |
+                       v
+                  Groq LLM
+                       |
+                       v
+                 Final Answer
 ```
 
 ## Tech Stack
 
 | Technology | Purpose |
 |---|---|
-| Python | Core programming language |
-| Groq | LLM API integration |
+| Python | Main programming language |
+| Groq | LLM inference |
 | GPT-OSS 120B | Language model |
 | Sentence Transformers | Text embeddings |
 | all-MiniLM-L6-v2 | Embedding model |
-| NumPy | Vector operations |
+| NumPy | Vector calculations |
 | Qdrant | Vector database |
-| qdrant-client | Qdrant Python SDK |
 | python-dotenv | Environment variable management |
 
 ## Getting Started
@@ -179,99 +277,90 @@ Both approaches follow the same fundamental RAG architecture. The main differenc
 
 ```bash
 git clone https://github.com/JawadSher/RAG.git
-
 cd RAG
 ```
 
 ### 2. Create a Virtual Environment
 
 ```bash
-python -m venv day1
+python -m venv venv
 ```
 
-Activate on Windows:
+Activate it on Windows:
 
-```powershell
-.\day1\Scripts\Activate.ps1
+```bash
+venv\Scripts\activate
 ```
 
 ### 3. Install Dependencies
 
 ```bash
-pip install groq python-dotenv numpy sentence-transformers qdrant-client
+pip install groq sentence-transformers numpy python-dotenv qdrant-client
 ```
 
 ### 4. Configure Environment Variables
 
-Create a `.env` file in the project root.
-
-For manual RAG:
+Create a `.env` file:
 
 ```env
 GROQ_API_KEY=your_groq_api_key
-```
-
-For Qdrant RAG, also configure:
-
-```env
-QDRANT_URL=your_qdrant_cluster_url
+QDRANT_URL=your_qdrant_url
 QDRANT_API_KEY=your_qdrant_api_key
 ```
 
-Get your Groq API key from [Groq Console](https://console.groq.com/).
+Get your credentials:
 
-Create a Qdrant Cloud cluster and obtain your credentials from [Qdrant Cloud](https://cloud.qdrant.io/).
-
-**Important:** Never commit your `.env` file or expose your API keys on GitHub.
+- [Groq Console](https://console.groq.com/)
+- [Qdrant Cloud](https://cloud.qdrant.io/)
 
 ### 5. Run the Implementations
 
-Explore the different stages:
-
-**Keyword-Based Retrieval**
-
 ```bash
 python initial_rag.py
-```
-
-**Embeddings and Cosine Similarity**
-
-```bash
 python embeddings.py
-```
-
-**Manual RAG Implementation**
-
-```bash
 python final_rag.py
-```
-
-**RAG with Qdrant**
-
-```bash
 python qdrant.py
+python qdrant_filtered_rag.py
 ```
 
-Note: The first execution of Sentence Transformers may download the embedding model. Subsequent executions can use the locally cached model.
+Run each implementation independently to understand how the RAG pipeline evolves.
+
+## Manual RAG vs Qdrant RAG
+
+| Feature | Manual RAG | Qdrant RAG |
+|---|---|---|
+| Embeddings | Sentence Transformers | Sentence Transformers |
+| Similarity calculation | Manual cosine similarity | Qdrant |
+| Vector storage | In-memory | Qdrant |
+| Retrieval | Manual search | Vector search |
+| Metadata filtering | Not implemented | Supported |
+| Payload indexing | Not implemented | Supported |
+| Scalability | Limited | Better suited to larger collections |
 
 ## Current Limitations
 
-This is a learning project focused on understanding the fundamentals of RAG.
+- No advanced document chunking strategy.
+- The current examples use a relatively simple knowledge base.
+- The Qdrant examples recreate the collection when executed.
+- The filtered implementation demonstrates a category filter, not a complete filtering system.
+- No production-grade document ingestion or update pipeline.
+- No evaluation framework for retrieval quality.
 
-Some areas for future improvements:
+## Future Improvements
 
-- Document chunking and metadata management.
-- Similarity score thresholds.
-- Better retrieval strategies.
-- Hybrid search (keyword + semantic search).
-- Reranking retrieved documents.
-- Handling larger knowledge bases.
-- Improving retrieval accuracy.
+- Implement document chunking.
+- Add multiple metadata filters.
+- Explore `must`, `should`, and `must_not` conditions.
+- Experiment with HNSW configuration.
+- Explore additional payload indexes.
+- Implement persistent collection management.
+- Add hybrid search.
+- Build a more complete document ingestion pipeline.
+- Evaluate retrieval accuracy and performance.
 
-## Learning Resources
+## Related Article
 
-- **Medium Article:** [RAG Is Simpler Than You Think: Build Your First RAG System with Python](https://medium.com/@jawadsher/rag-is-simpler-than-you-think-build-your-first-rag-system-with-python-8b621ce88910)
-- **GitHub Repository:** [JawadSher/RAG](https://github.com/JawadSher/RAG)
+[Read the RAG article on Medium](https://medium.com/@jawadsher/rag-is-simpler-than-you-think-build-your-first-rag-system-with-python-8b621ce88910)
 
 ## Author
 
@@ -279,12 +368,10 @@ Some areas for future improvements:
 
 Full Stack Developer | Exploring AI Engineering
 
-- GitHub: [@JawadSher](https://github.com/JawadSher)
+- GitHub: [JawadSher](https://github.com/JawadSher)
 - Portfolio: [jawadsher.github.io](https://jawadsher.github.io)
 - Medium: [@jawadsher](https://medium.com/@jawadsher)
 
 ---
 
-If you find this project useful, consider giving it a ⭐ on GitHub.
-
-**Keep building. Keep learning.**
+Built as a hands-on learning project to understand RAG, embeddings, vector databases, and modern retrieval techniques.
