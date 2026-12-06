@@ -1,0 +1,62 @@
+[
+  {
+    "category": "attendance",
+    "text": "Employees must arrive at the office by 9:00 AM from Monday to Friday.",
+    "isActive": true
+  },
+  {
+    "category": "leave",
+    "text": "Employees are allowed to take 20 days of paid annual leave per year.",
+    "isActive": true
+  },
+  {
+    "category": "remote_work",
+    "text": "Employees can work from home two days per week with manager approval.",
+    "isActive": true
+  },
+  {
+    "category": "breaks",
+    "text": "The company provides 30 minutes for lunch breaks.",
+    "isActive": true
+  },
+  {
+    "category": "leave",
+    "text": "Employees must inform their manager at least one day before taking planned leave.",
+    "isActive": true
+  },
+  {
+    "category": "payroll",
+    "text": "The company pays salaries on the last working day of every month.",
+    "isActive": true
+  },
+  {
+    "category": "probation",
+    "text": "New employees must complete a three-month probation period.",
+    "isActive": true
+  },
+  {
+    "category": "conduct",
+    "text": "Employees are required to maintain professional behavior and respect their colleagues.",
+    "isActive": true
+  },
+  {
+    "category": "benefits",
+    "text": "The company provides health insurance to all permanent employees.",
+    "isActive": true
+  },
+  {
+    "category": "confidentiality",
+    "text": "Employees must not share confidential company information with unauthorized people.",
+    "isActive": true
+  },
+  {
+    "category": "working_hours",
+    "text": "Working hours are from 9:00 AM to 5:00 PM.",
+    "isActive": true
+  },
+  {
+    "category": "attendance",
+    "text": "Employees who arrive late more than three times in a month may receive a warning.",
+    "isActive": true
+  }
+]
