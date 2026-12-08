@@ -362,6 +362,40 @@ Run each implementation independently to understand how the RAG pipeline evolves
 
 [Read the RAG article on Medium](https://medium.com/@jawadsher/rag-is-simpler-than-you-think-build-your-first-rag-system-with-python-8b621ce88910)
 
+
+### 6. RAG Evaluation
+
+**Folder:** `rag-evaluation/`
+
+Building a RAG system is not enough. We also need to evaluate whether it retrieves relevant information and generates reliable answers.
+
+This implementation introduces a practical RAG evaluation pipeline using a golden dataset and an LLM-as-a-judge approach.
+
+It evaluates five important metrics:
+
+- **Context Precision:** Measures how many retrieved chunks are relevant to the question.
+- **Context Recall:** Checks whether retrieval contains enough information to produce the expected answer.
+- **Faithfulness:** Evaluates whether generated claims are supported by retrieved context.
+- **Answer Relevancy:** Checks whether the generated answer addresses the question.
+- **Answer Correctness:** Compares the generated answer with the expected ground truth.
+
+**Technology:** Python, Qdrant Cloud, Sentence Transformers, Groq, and `openai/gpt-oss-120b`.
+
+The evaluation script runs a collection of predefined questions through the RAG pipeline, calculates scores for each metric, and prints a final evaluation summary.
+
+**Run the evaluation:**
+
+```bash
+python rag-evaluation/rag_evaluation.py
+```
+
+See [rag-evaluation/README.md](RAG-Evaluation/README.md) for detailed explanations of all five metrics, setup instructions, evaluation architecture, scoring interpretation, and implementation limitations.
+
+**Note:** The evaluation script uses the root-level `knowledge.json`. Make sure the golden dataset's expected answers match the actual knowledge documents before interpreting the scores.
+
+[Read the RAG Evaluation article on Medium](https://medium.com/@jawadsher/understanding-rag-evaluation-a-deep-dive-into-the-5-essential-metrics-c31a797b1aba)
+
+
 ## Author
 
 **Jawad Sher**
